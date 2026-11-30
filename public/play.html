@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07070d">
+  <title>Jogar — AC Retro Games</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <a class="btn btn-sm" href="/" aria-label="Voltar ao catálogo">← Catálogo</a>
+      <a class="brand" href="/"><span class="brand-mark">AC</span><span class="brand-name">RETRO <span>GAMES</span></span></a>
+      <div class="spacer"></div>
+      <button class="btn btn-sm" id="fullscreen" type="button">⛶ Tela cheia</button>
+    </div>
+  </header>
+
+  <main class="container player-wrap">
+    <!-- Modo arquivo local -->
+    <section id="localForm" class="panel hidden" aria-labelledby="lt">
+      <h2 id="lt">Jogar arquivo local</h2>
+      <div class="form-grid">
+        <label class="lbl">Console
+          <select id="localConsole">
+            <option value="snes">Super Nintendo (.sfc, .smc, .zip)</option>
+            <option value="psx">PlayStation (.chd, .pbp, .cue/.bin em .zip) — beta</option>
+            <option value="ps2" disabled>PlayStation 2 — em desenvolvimento</option>
+          </select>
+        </label>
+        <label class="lbl">Arquivo do jogo
+          <input id="localFile" type="file" class="field">
+        </label>
+        <label class="lbl full">BIOS (opcional, PS1 — use somente BIOS obtida legalmente do seu console)
+          <input id="localBios" type="file" class="field" accept=".bin">
+        </label>
+      </div>
+      <p class="notice" style="margin:14px 0">O arquivo é processado só neste navegador e não é enviado ao servidor.</p>
+      <button class="btn btn-primary" id="localStart" type="button">▶ Iniciar</button>
+    </section>
+
+    <div class="player-info hidden" id="info">
+      <h1 id="title"></h1>
+      <span class="sub" id="subtitle" style="color:var(--muted);font-size:14px"></span>
+    </div>
+
+    <div class="player hidden" id="playerBox">
+      <div id="game">
+        <div class="loader"><div><div class="spinner" style="margin:0 auto 12px"></div>Preparando emulador…</div></div>
+      </div>
+    </div>
+
+    <div id="msg" class="notice hidden" role="alert"></div>
+    <p class="notice" id="tips">
+      Controles: no celular aparecem botões virtuais na tela. Controles Bluetooth/USB compatíveis são detectados automaticamente
+      (pressione um botão do controle após o jogo iniciar). Salvar/carregar estado fica no menu do emulador.
+    </p>
+  </main>
+
+  <script type="module" src="/assets/play.js"></script>
+</body>
+</html>

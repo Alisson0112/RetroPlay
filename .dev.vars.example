@@ -1,0 +1,4 @@
+# Copie para .dev.vars (NUNCA versionar) e gere os valores com: npm run hash-password
+# Use aspas simples: o hash contém "$".
+ADMIN_PASSWORD_HASH='pbkdf2$sha256$100000$...$...'
+SESSION_SECRET='troque-por-um-segredo-aleatorio-com-pelo-menos-32-caracteres'

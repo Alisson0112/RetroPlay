@@ -1,0 +1,19 @@
+# Cabeçalhos de segurança aplicados pelo Workers Static Assets.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+/admin.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+# O EmulatorJS (CDN oficial) precisa de WebAssembly, workers blob: e scripts/núcleos do CDN.
+/play.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.emulatorjs.org 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://cdn.emulatorjs.org; img-src 'self' data: blob: https://cdn.emulatorjs.org; font-src 'self' data: https://cdn.emulatorjs.org; connect-src 'self' https: blob: data:; media-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+
+/assets/*
+  Cache-Control: public, max-age=3600

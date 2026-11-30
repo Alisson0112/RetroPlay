@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07070d">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel — AC Retro Games</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <a class="brand" href="/"><span class="brand-mark">AC</span><span class="brand-name">PAINEL <span>ADMIN</span></span></a>
+      <div class="spacer"></div>
+      <a class="btn btn-sm btn-ghost" href="/" target="_blank" rel="noopener">Ver site</a>
+      <button class="btn btn-sm hidden" id="logout" type="button">Sair</button>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <main class="container hidden" id="loginView">
+    <form class="panel login-card" id="loginForm" autocomplete="on">
+      <h2>Entrar</h2>
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <label class="lbl">Usuário <input type="text" name="username" autocomplete="username" required></label>
+        <label class="lbl">Senha <input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primary" type="submit">Entrar</button>
+        <div id="loginMsg" class="notice err hidden" role="alert"></div>
+      </div>
+    </form>
+  </main>
+
+  <!-- Painel -->
+  <main class="container admin-layout hidden" id="appView">
+    <div class="tabs" role="tablist">
+      <button class="btn btn-sm" data-tab="games" aria-selected="true">Jogos</button>
+      <button class="btn btn-sm btn-primary" id="newGame" type="button">+ Novo jogo</button>
+      <button class="btn btn-sm" data-tab="categories" aria-selected="false">Categorias</button>
+      <button class="btn btn-sm" data-tab="audit" aria-selected="false">Atividade</button>
+    </div>
+
+    <!-- Lista de jogos -->
+    <section class="panel" id="tab-games">
+      <h2>Jogos</h2>
+      <div class="toolbar" style="padding-top:0">
+        <label class="search"><input id="adminQ" type="search" style="padding-left:14px" placeholder="Buscar título" aria-label="Buscar título"></label>
+        <select id="adminStatus" aria-label="Status">
+          <option value="">Todos</option><option value="published">Publicados</option><option value="draft">Rascunhos</option>
+        </select>
+      </div>
+      <div class="list" id="gameList"></div>
+    </section>
+
+    <!-- Editor -->
+    <section class="panel hidden" id="tab-editor">
+      <h2 id="editorTitle">Novo jogo</h2>
+      <form id="gameForm" class="form-grid" novalidate>
+        <label class="lbl full">Título * <input type="text" name="title" maxlength="120" required></label>
+        <label class="lbl">Console *
+          <select name="console_id" id="consoleSelect" required></select>
+        </label>
+        <label class="lbl">Categoria <select name="category_id" id="categorySelect"><option value="">— sem categoria —</option></select></label>
+        <label class="lbl">Ano <input type="number" name="year" min="1970" max="2100" inputmode="numeric"></label>
+        <label class="lbl">Desenvolvedor <input type="text" name="developer" maxlength="120"></label>
+        <label class="lbl full">Descrição <textarea name="description" maxlength="4000"></textarea></label>
+        <label class="lbl">Licença / autorização *
+          <select name="license_type" required>
+            <option value="homebrew">Homebrew (autor permite distribuição)</option>
+            <option value="public_domain">Domínio público</option>
+            <option value="licensed">Licenciado</option>
+            <option value="authorized">Autorizado pelo detentor dos direitos</option>
+          </select>
+        </label>
+        <label class="lbl">Fonte da autorização (link/autor/termos)
+          <input type="text" name="license_notes" maxlength="1000" placeholder="ex.: https://autor.itch.io/jogo — licença CC-BY">
+        </label>
+        <label class="lbl full">URL externa da ROM (opcional, HTTPS com CORS liberado)
+          <input type="url" name="rom_url" maxlength="2048" placeholder="https://…/jogo.sfc">
+        </label>
+        <label class="check"><input type="checkbox" name="requires_bios"> Pode exigir BIOS (PS1)</label>
+        <label class="lbl">Status
+          <select name="status"><option value="draft">Rascunho (oculto)</option><option value="published">Publicado</option></select>
+        </label>
+        <div class="row-actions full">
+          <button class="btn btn-primary" type="submit" id="saveBtn">Salvar</button>
+          <button class="btn" type="button" id="cancelEdit">Voltar</button>
+          <button class="btn btn-danger hidden" type="button" id="deleteGame">Excluir jogo</button>
+        </div>
+        <div id="formMsg" class="notice err hidden full" role="alert"></div>
+      </form>
+
+      <div id="uploads" class="hidden" style="margin-top:20px;display:grid;gap:14px">
+        <div class="upload-zone">
+          <strong>Capa</strong>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <img id="coverPreview" alt="" style="width:90px;height:120px;object-fit:cover;border-radius:10px;background:var(--surface-2)">
+            <input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp,image/avif" class="field" style="flex:1">
+          </div>
+          <button class="btn btn-sm" type="button" id="coverUpload">Enviar capa</button>
+        </div>
+        <div class="upload-zone">
+          <strong>ROM autorizada (armazenada no R2)</strong>
+          <div id="romInfo" class="sub" style="color:var(--muted);font-size:14px"></div>
+          <input type="file" id="romFile" class="field">
+          <small style="color:var(--muted)">PS1: prefira um único arquivo .chd ou .pbp, ou um .zip com BIN+CUE. Envio em partes de 10 MB com retomada automática.</small>
+          <div class="progress hidden" id="romProgress" style="width:100%"><i></i></div>
+          <div class="row-actions">
+            <button class="btn btn-sm" type="button" id="romUpload">Enviar ROM</button>
+            <button class="btn btn-sm btn-danger hidden" type="button" id="romRemove">Remover ROM</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categorias -->
+    <section class="panel hidden" id="tab-categories">
+      <h2>Categorias</h2>
+      <form id="catForm" class="toolbar" style="padding-top:0">
+        <input type="text" name="name" maxlength="60" placeholder="Nova categoria" required style="flex:1 1 220px">
+        <button class="btn btn-primary" type="submit">Adicionar</button>
+      </form>
+      <div class="list" id="catList"></div>
+    </section>
+
+    <!-- Auditoria -->
+    <section class="panel hidden" id="tab-audit">
+      <h2>Atividade recente</h2>
+      <div class="list" id="auditList"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/assets/admin.js"></script>
+</body>
+</html>

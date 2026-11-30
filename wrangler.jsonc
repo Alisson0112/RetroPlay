@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ac-retro-games",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Interface estática (public/) servida pelo próprio Worker (Workers Static Assets).
+  // Só /api/* e /files/* executam o Worker; o resto sai direto do CDN (sem custo de invocação).
+  "assets": {
+    "directory": "./public/",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/files/*"]
+  },
+
+  // Banco único do projeto.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ac_retro_games",
+      // Substitua pelo ID retornado por: npx wrangler d1 create ac_retro_games
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Armazenamento de arquivos (ROMs autorizadas e capas). Não é banco de dados.
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "ac-retro-games-files" }
+  ],
+
+  "vars": {
+    "ADMIN_USER": "admin",
+    "SESSION_TTL_SECONDS": "28800",
+    "ROM_URL_TTL_SECONDS": "1800",
+    "MAX_ROM_BYTES": "1073741824",
+    "MAX_COVER_BYTES": "5242880"
+  }
+  // Segredos (NÃO colocar aqui): ADMIN_PASSWORD_HASH e SESSION_SECRET
+  //   npx wrangler secret put ADMIN_PASSWORD_HASH
+  //   npx wrangler secret put SESSION_SECRET
+  // Em desenvolvimento local: arquivo .dev.vars (veja .dev.vars.example)
+}

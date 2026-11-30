@@ -1,0 +1,21 @@
+{
+  "name": "ac-retro-games",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "AC Retro Games — plataforma web gratuita de jogos retrô (SNES/PS1) com catálogo e painel administrativo em Cloudflare Workers + D1 + R2.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply ac_retro_games --local",
+    "db:migrate:remote": "wrangler d1 migrations apply ac_retro_games --remote",
+    "hash-password": "node scripts/hash-password.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.40.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
